@@ -1,0 +1,25 @@
+{
+  "name": "tin-tuc-hang-ngay — Podcast Điểm Tin",
+  "short_name": "Tin Tức HN",
+  "description": "Ứng dụng podcast tổng hợp tin tức chính trị - xã hội Việt Nam và chính trị thế giới hàng ngày (8–10 phút), kèm phân tích chuyên gia.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

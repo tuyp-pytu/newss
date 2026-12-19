@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>tin-tuc-hang-ngay — Podcast Điểm Tin Chính Trị & Thế Giới</title>
+  <meta name="description" content="Ứng dụng podcast tổng hợp tin tức chính trị - xã hội Việt Nam và chính trị thế giới hàng ngày (8–10 phút), kèm phân tích chuyên gia và đánh giá." />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tin Tức HN" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <audio id="podcast-audio" preload="metadata" class="hidden"></audio>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              coral: '#f97316',
+              rose: '#fb7185',
+              amber: '#f59e0b',
+              navy: '#0b1120',
+              panel: '#131c31',
+              card: '#1a2540'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    body {
+      background: #0b1120;
+      color: #f1f5f9;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html:not(.dark) body {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+
+    /* Animated equalizer bars */
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #fb7185, #f59e0b);
+      height: 6px;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eqPulse 0.9s ease-in-out infinite 0.0s; }
+    .playing .eq-bar:nth-child(2) { animation: eqPulse 0.8s ease-in-out infinite 0.2s; }
+    .playing .eq-bar:nth-child(3) { animation: eqPulse 1.0s ease-in-out infinite 0.4s; }
+    .playing .eq-bar:nth-child(4) { animation: eqPulse 0.75s ease-in-out infinite 0.1s; }
+    @keyframes eqPulse {
+      0%, 100% { height: 6px; }
+      50% { height: 20px; }
+    }
+
+    .glass-dark {
+      background: rgba(19, 28, 49, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    html:not(.dark) .glass-dark {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .safe-pt { padding-top: env(safe-area-inset-top, 0px); }
+
+    .range-track {
+      accent-color: #f97316;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
+  </style>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Hidden cover source reference for base64 inlining -->
+  <img id="cover-asset-ref" src="./icon-512.png" alt="Bìa podcast tin-tuc-hang-ngay" class="hidden" />
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass-dark border-b border-slate-800/80 dark:border-slate-800/80 border-slate-200 safe-pt">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img id="header-logo" src="./icon-512.png" alt="Logo" class="w-8 h-8 rounded-lg object-cover ring-1 ring-amber-400/40 shrink-0" />
+        <div class="min-w-0">
+          <div class="text-sm font-bold tracking-tight truncate flex items-center gap-1.5">
+            <span>tin-tuc-hang-ngay</span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/30">PWA</span>
+          </div>
+          <div class="text-[11px] text-slate-400 truncate">Điểm tin Chính trị – Xã hội &amp; Thế giới</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-install-trigger" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-orange-500 to-rose-500 text-white hover:opacity-90 active:scale-95 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Cài app</span>
+        </button>
+        <button id="btn-theme-toggle" type="button" title="Đổi giao diện Sáng / Tối" class="p-2 rounded-lg text-slate-400 hover:text-orange-400 hover:bg-slate-800/50 dark:hover:bg-slate-800/50 transition">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-40 sm:pb-36">
+
+    <!-- Desktop / Tablet Segmented Nav (top) -->
+    <nav aria-label="Điều hướng chính" class="hidden sm:flex items-center gap-1 p-1 mb-5 rounded-xl bg-slate-900/60 dark:bg-slate-900/60 bg-slate-200/70 border border-slate-800 dark:border-slate-800 border-slate-300/70">
+      <button type="button" data-tab="player" class="nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition">
+        <i data-lucide="headphones" class="w-4 h-4"></i>
+        <span>Đang phát</span>
+      </button>
+      <button type="button" data-tab="library" class="nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition">
+        <i data-lucide="library" class="w-4 h-4"></i>
+        <span>Thư viện</span>
+      </button>
+      <button type="button" data-tab="create" class="nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition">
+        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+        <span>Tạo tập mới</span>
+      </button>
+      <button type="button" data-tab="install" class="nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Cài đặt &amp; Sao lưu</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: PLAYER -->
+    <section id="tab-player" class="space-y-5">
+      <!-- Hero Card -->
+      <div class="rounded-2xl overflow-hidden border border-slate-800 dark:border-slate-800 border-slate-200 bg-gradient-to-br from-[#131c31] via-[#17213a] to-[#0f172a] dark:from-[#131c31] dark:via-[#17213a] dark:to-[#0f172a] bg-white shadow-xl">
+        <div class="p-4 sm:p-6 flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+          <div class="relative shrink-0">
+            <img id="hero-cover" src="./icon-512.png" alt="Ảnh bìa tập podcast" class="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl object-cover shadow-2xl ring-1 ring-white/10" />
+            <div id="hero-eq" class="absolute bottom-2.5 right-2.5 px-2 py-1.5 rounded-lg bg-slate-950/80 backdrop-blur flex items-end gap-1 h-7">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+
+          <div class="flex-1 min-w-0 w-full text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
+              <span id="ep-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/20 text-orange-300 border border-orange-500/30">Số mới nhất</span>
+              <span id="ep-date" class="text-xs text-slate-400">20/12/2026</span>
+              <span class="text-xs text-slate-600">•</span>
+              <span id="ep-duration" class="text-xs text-slate-400">~9 phút</span>
+            </div>
+
+            <h1 id="ep-title" class="text-lg sm:text-2xl font-extrabold tracking-tight text-white leading-snug mb-2">
+              Điểm tin Chính trị – Xã hội VN &amp; Thế giới ngày 19–20/12/2026
+            </h1>
+            <p id="ep-subtitle" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+              Tổng hợp 7 sự kiện trọng tâm kèm phân tích chuyên gia và đánh giá tác động thực tiễn theo khung 3 lớp.
+            </p>
+
+            <!-- Primary Controls -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mb-4">
+              <button id="btn-hero-play" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-sm font-bold shadow-lg shadow-orange-500/25 hover:opacity-95 active:scale-95 transition">
+                <i id="hero-play-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span id="hero-play-label">Nghe bản tin</span>
+              </button>
+              <button id="btn-hero-bookmark" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 text-slate-200 text-xs font-semibold border border-slate-700 hover:bg-slate-700/80 transition">
+                <i id="hero-bookmark-icon" data-lucide="bookmark" class="w-4 h-4"></i>
+                <span>Lưu tập</span>
+              </button>
+              <button id="btn-hero-listened" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 text-slate-200 text-xs font-semibold border border-slate-700 hover:bg-slate-700/80 transition">
+                <i id="hero-listened-icon" data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span id="hero-listened-label">Đã nghe</span>
+              </button>
+            </div>
+
+            <!-- Voice & Speed Settings Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-white/10 text-left">
+              <div>
+                <label for="select-mode" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Chế độ đọc</label>
+                <select id="select-mode" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                  <option value="full">Đầy đủ (Tin + Chuyên gia + Đánh giá)</option>
+                  <option value="summary">Chỉ Tóm tắt tin nhanh</option>
+                  <option value="expert">Chỉ Phân tích chuyên gia</option>
+                  <option value="assessment">Chỉ Đánh giá tổng hợp</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-speed" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Tốc độ</label>
+                <select id="select-speed" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                  <option value="0.85">0.85x (Chậm rõ)</option>
+                  <option value="1" selected>1.0x (Chuẩn 9 phút)</option>
+                  <option value="1.15">1.15x (Nhanh vừa)</option>
+                  <option value="1.3">1.3x (Tiết kiệm thời gian)</option>
+                  <option value="1.5">1.5x (Nghe lướt)</option>
+                </select>
+              </div>
+              <div>
+                <label for="select-voice" class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Giọng đọc thiết bị</label>
+                <select id="select-voice" class="w-full rounded-lg bg-slate-900/90 border border-slate-700 text-slate-100 text-xs px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-orange-500">
+                  <option value="">Đang tải giọng đọc...</option>
+                </select>
+              </div>
+            </div>
+            <div id="studio-audio-bar" class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-left">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span id="audio-source-label" class="text-[11px] font-semibold text-emerald-300 truncate">Giọng đọc phòng thu Tiếng Việt chuẩn (vi-VN) • 07:51</span>
+              </div>
+              <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-300 hover:text-white cursor-pointer shrink-0">
+                <i data-lucide="upload" class="w-3 h-3"></i>
+                <span>Đổi file audio</span>
+                <input id="input-attach-audio" type="file" accept="audio/*" class="hidden" />
+              </label>
+            </div>
+            <p id="voice-hint" class="hidden mt-2 text-[11px] text-amber-300 text-left">
+              Tập này chưa đính kèm file audio nên dùng giọng đọc mặc định của thiết bị. Nhấn "Đổi file audio" để gắn MP3/WAV/M4A chuẩn.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter Filter & List Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm sm:text-base font-bold">Mục lục chương (Khung 3 lớp)</h2>
+          <span id="chapter-count" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 dark:bg-slate-800 bg-slate-200 text-slate-400 dark:text-slate-300 text-slate-700 font-semibold">9 chương</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-ch-filter="all" class="ch-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Tất cả</button>
+          <button type="button" data-ch-filter="VN" class="ch-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Việt Nam</button>
+          <button type="button" data-ch-filter="TG" class="ch-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold transition">Thế giới</button>
+        </div>
+      </div>
+
+      <!-- Chapter List -->
+      <div id="chapter-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 2: LIBRARY -->
+    <section id="tab-library" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight">Thư viện các tập phát sóng</h2>
+          <p class="text-xs text-slate-400">Quản lý bản tin hàng ngày, lọc theo chuyên mục và trạng thái đã nghe.</p>
+        </div>
+        <button id="btn-go-create" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tạo tập mới</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="library-search" type="text" placeholder="Tìm theo tiêu đề, sự kiện, chuyên gia..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/80 dark:bg-slate-900/80 bg-white border border-slate-700/80 dark:border-slate-700/80 border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-orange-500" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+          <button type="button" data-lib-filter="all" class="lib-filter-btn px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition">Tất cả</button>
+          <button type="button" data-lib-filter="saved" class="lib-filter-btn px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition">Đã lưu</button>
+          <button type="button" data-lib-filter="listened" class="lib-filter-btn px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition">Đã nghe</button>
+          <button type="button" data-lib-filter="unlistened" class="lib-filter-btn px-3 py-2 rounded-xl text-xs font-semibold shrink-0 transition">Chưa nghe</button>
+        </div>
+      </div>
+
+      <div id="library-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: CREATE NEW DAILY EPISODE -->
+    <section id="tab-create" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-extrabold tracking-tight">Tạo tập mới (Khung chuẩn 9 phút)</h2>
+          <p class="text-xs text-slate-400">Soạn bản tin hàng ngày theo đúng cấu trúc: Tóm tắt → Chuyên gia → Đánh giá.</p>
+        </div>
+        <button id="btn-load-template" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 dark:bg-slate-800 bg-slate-200 text-slate-200 dark:text-slate-200 text-slate-800 text-xs font-semibold hover:opacity-90 transition self-start">
+          <i data-lucide="layout-template" class="w-3.5 h-3.5"></i>
+          <span>Nạp khung mẫu 9 phút</span>
+        </button>
+      </div>
+
+      <form id="create-episode-form" class="rounded-2xl border border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/70 dark:bg-slate-900/70 bg-white p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="new-ep-title" class="block text-xs font-semibold mb-1">Tiêu đề tập *</label>
+            <input id="new-ep-title" type="text" required placeholder="VD: Điểm tin Chính trị – Xã hội VN & Thế giới ngày 21/12/2026" class="w-full px-3 py-2 rounded-xl bg-slate-950/60 dark:bg-slate-950/60 bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="new-ep-date" class="block text-xs font-semibold mb-1">Ngày phát sóng *</label>
+            <input id="new-ep-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-slate-950/60 dark:bg-slate-950/60 bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-orange-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="new-ep-subtitle" class="block text-xs font-semibold mb-1">Mô tả ngắn</label>
+          <input id="new-ep-subtitle" type="text" placeholder="Tóm lược các chủ đề chính trong bản tin hôm nay..." class="w-full px-3 py-2 rounded-xl bg-slate-950/60 dark:bg-slate-950/60 bg-slate-50 border border-slate-700 dark:border-slate-700 border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-orange-500" />
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800 dark:border-slate-800 border-slate-200">
+          <div class="text-xs font-bold flex items-center gap-2">
+            <span>Danh sách chương</span>
+            <span id="draft-est-duration" class="px-2 py-0.5 rounded-full text-[11px] bg-orange-500/15 text-orange-400">Ước tính: 0 phút</span>
+          </div>
+          <button id="btn-add-chapter" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-800 bg-slate-200 text-xs font-semibold hover:opacity-90 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Thêm chương</span>
+          </button>
+        </div>
+
+        <div id="draft-chapters-container" class="space-y-3"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-800 dark:border-slate-800 border-slate-200">
+          <button id="btn-reset-form" type="button" class="px-4 py-2 rounded-xl border border-slate-700 dark:border-slate-700 border-slate-300 text-xs font-semibold hover:bg-slate-800/60 dark:hover:bg-slate-800/60 transition">Làm mới</button>
+          <button type="submit" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 text-white text-xs font-bold shadow-lg shadow-orange-500/20 hover:opacity-95 transition">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Lưu tập &amp; Mở nghe</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 4: INSTALL & PWA -->
+    <section id="tab-install" class="hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold tracking-tight">Cài đặt lên điện thoại &amp; Sao lưu dữ liệu</h2>
+        <p class="text-xs text-slate-400">Hướng dẫn biến ứng dụng thành app icon trên màn hình chính iPhone / Android và quản lý bản sao lưu.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- iOS Guide -->
+        <div class="rounded-2xl border border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/70 dark:bg-slate-900/70 bg-white p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-orange-400">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">iPhone / iPad (Safari)</h3>
+              <p class="text-[11px] text-slate-400">Không cần App Store</p>
+            </div>
+          </div>
+          <ol class="space-y-2 text-xs text-slate-300 dark:text-slate-300 text-slate-700 list-decimal list-inside leading-relaxed">
+            <li>Đưa bộ file PWA trong tệp <code>tin-tuc-hang-ngay.zip</code> lên GitHub Pages, Netlify hoặc Vercel (HTTPS).</li>
+            <li>Mở đường link bằng trình duyệt <strong>Safari</strong> trên iPhone.</li>
+            <li>Nhấn nút <strong>Chia sẻ (Share)</strong> ở thanh dưới cùng.</li>
+            <li>Chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong> → Nhấn <strong>Thêm</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Android Guide -->
+        <div class="rounded-2xl border border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/70 dark:bg-slate-900/70 bg-white p-4 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-slate-800 flex items-center justify-center text-emerald-400">
+              <i data-lucide="download-cloud" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold">Android (Chrome / Edge)</h3>
+              <p class="text-[11px] text-slate-400">Hỗ trợ cài đặt trực tiếp PWA</p>
+            </div>
+          </div>
+          <ol class="space-y-2 text-xs text-slate-300 dark:text-slate-300 text-slate-700 list-decimal list-inside leading-relaxed">
+            <li>Mở đường link HTTPS của ứng dụng bằng <strong>Chrome</strong> trên Android.</li>
+            <li>Nhấn biểu tượng <strong>⋮ (Menu)</strong> ở góc trên bên phải.</li>
+            <li>Chọn <strong>Cài đặt ứng dụng</strong> hoặc <strong>Thêm vào màn hình chính</strong>.</li>
+            <li>Biểu tượng <strong>tin-tuc-hang-ngay</strong> sẽ xuất hiện và chạy toàn màn hình như app thật.</li>
+          </ol>
+          <button id="btn-native-pwa-install" type="button" class="hidden w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold transition">
+            Cài đặt ngay lên thiết bị này
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Backup / Restore -->
+      <div class="rounded-2xl border border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/70 dark:bg-slate-900/70 bg-white p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="database" class="w-4 h-4 text-amber-400"></i>
+          <h3 class="text-sm font-bold">Sao lưu &amp; Nhập các tập podcast (JSON)</h3>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Toàn bộ tập bạn tạo được lưu cục bộ trên thiết bị. Bạn có thể xuất tệp JSON để sao lưu hoặc nhập vào điện thoại khác.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-800 bg-slate-200 text-xs font-semibold hover:opacity-90 transition">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Xuất bản sao lưu JSON</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-orange-500/40 text-orange-400 text-xs font-semibold hover:bg-orange-500/10 cursor-pointer transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Nhập tệp JSON</span>
+            <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+          <button id="btn-copy-prompt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-700 dark:border-slate-700 border-slate-300 text-xs font-semibold hover:bg-slate-800/50 dark:hover:bg-slate-800/50 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Sao chép prompt tạo kịch bản</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Workflow Prompt Note -->
+      <div class="rounded-2xl border border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/50 dark:bg-slate-900/50 bg-slate-100 p-4 space-y-2">
+        <div class="text-xs font-bold text-orange-400 uppercase tracking-wider">Mẹo cập nhật hàng ngày</div>
+        <p class="text-xs text-slate-300 dark:text-slate-300 text-slate-700 leading-relaxed">
+          Mỗi sáng, bạn chỉ cần sao chép prompt mẫu ở trên gửi cho AI để lấy kịch bản JSON chuẩn khung 9 phút của ngày mới, rồi bấm <strong>Nhập tệp JSON</strong> (hoặc dán vào mục <strong>Tạo tập mới</strong>) là nghe được ngay trên điện thoại.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Mini Player (Always visible) -->
+  <div class="fixed left-0 right-0 bottom-14 sm:bottom-0 z-30 glass-dark border-t border-slate-800 dark:border-slate-800 border-slate-200 safe-pb">
+    <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-3">
+      <img id="mini-cover" src="./icon-512.png" alt="Mini bìa" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <p id="mini-title" class="text-xs font-bold truncate">Chưa phát — Chọn Play để bắt đầu</p>
+          <span id="mini-time" class="text-[10px] text-slate-400 tabular-nums shrink-0">00:00 / 09:00</span>
+        </div>
+        <p id="mini-chapter" class="text-[11px] text-orange-400 truncate">Sẵn sàng phát</p>
+        <div class="w-full flex items-center gap-2 mt-1">
+          <input id="mini-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Tua thời gian phát" class="range-track w-full h-1.5 rounded-lg cursor-pointer bg-slate-700/70" />
+        </div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-prev" type="button" title="Chương trước" class="p-1.5 rounded-lg hover:bg-slate-700/50 transition">
+          <i data-lucide="skip-back" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-mini-play" type="button" title="Phát / Tạm dừng" class="w-9 h-9 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white flex items-center justify-center shadow hover:opacity-95 active:scale-95 transition">
+          <i id="mini-play-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+        </button>
+        <button id="btn-next" type="button" title="Chương tiếp" class="p-1.5 rounded-lg hover:bg-slate-700/50 transition">
+          <i data-lucide="skip-forward" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-stop" type="button" title="Dừng hẳn" class="p-1.5 rounded-lg hover:bg-slate-700/50 text-slate-400 hover:text-rose-400 transition hidden sm:inline-flex">
+          <i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav aria-label="Điều hướng di động" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-dark border-t border-slate-800 dark:border-slate-800 border-slate-200 safe-pb">
+    <div class="grid grid-cols-4 h-14">
+      <button type="button" data-tab="player" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+        <i data-lucide="headphones" class="w-4 h-4"></i>
+        <span>Phát</span>
+      </button>
+      <button type="button" data-tab="library" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+        <i data-lucide="library" class="w-4 h-4"></i>
+        <span>Thư viện</span>
+      </button>
+      <button type="button" data-tab="create" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+        <span>Tạo tập</span>
+      </button>
+      <button type="button" data-tab="install" class="mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition">
+        <i data-lucide="smartphone" class="w-4 h-4"></i>
+        <span>Cài app</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install Quick Modal -->
+  <div id="install-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-[#131c31] text-slate-100 p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <img id="modal-logo" src="./icon-512.png" alt="Logo" class="w-10 h-10 rounded-xl object-cover" />
+          <div>
+            <h3 class="text-sm font-bold">Cài đặt tin-tuc-hang-ngay</h3>
+            <p class="text-[11px] text-slate-400">Nghe toàn màn hình trên điện thoại</p>
+          </div>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="font-bold text-orange-400 mb-1">Trên iPhone (Safari):</div>
+          Nhấn <strong>Chia sẻ</strong> → chọn <strong>Thêm vào MH chính</strong> → nhấn <strong>Thêm</strong>.
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+          <div class="font-bold text-emerald-400 mb-1">Trên Android (Chrome):</div>
+          Nhấn <strong>⋮ Menu</strong> → chọn <strong>Cài đặt ứng dụng / Thêm vào màn hình chính</strong>.
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-400">
+        Ghi chú: Để cài đặt thành PWA có icon và chạy offline trên điện thoại, hãy tải gói <code>tin-tuc-hang-ngay.zip</code> đi kèm và đưa lên GitHub Pages / Netlify / Vercel (miễn phí, hỗ trợ HTTPS).
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-modal-go-install" type="button" class="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-bold hover:bg-orange-600 transition">Xem hướng dẫn đầy đủ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal (no native confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-700 bg-[#131c31] text-slate-100 p-5 shadow-2xl space-y-4">
+      <h3 class="text-sm font-bold">Xác nhận xóa tập podcast</h3>
+      <p id="confirm-modal-text" class="text-xs text-slate-300">Bạn có chắc muốn xóa tập này khỏi thư viện?</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl border border-slate-700 text-xs font-semibold hover:bg-slate-800 transition">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tin_tuc_hang_ngay_episodes_v1';
+      const STATE_KEY = 'tin_tuc_hang_ngay_meta_v1';
+      const THEME_KEY = 'tin_tuc_hang_ngay_theme_v1';
+
+      // Initial grounded episode from verified December 19-20, 2026 search results
+      const DEFAULT_EPISODES = [
+        {
+          id: 'ep-2026-12-20',
+          title: 'Điểm tin Chính trị – Xã hội VN & Thế giới (19–20/12/2026)',
+          date: '2026-12-20',
+          subtitle: '80 năm Toàn quốc kháng chiến, vụ cháy Cần Thơ, mức sinh 2026, eo biển Hormuz, tối hậu thư Gaza & nhà máy lọc dầu Ilsky.',
+          isBuiltIn: true,
+          audioSrc: "./audio/ep-2026-12-20.mp3",
+          audioDurationSec: 471,
+          chapters: [
+            {
+              id: 'ch-0',
+              category: 'Mở đầu',
+              timecode: '00:00 – 00:22',
+              startSec: 0,
+              durationSec: 22,
+              title: 'Chào mừng & Điểm tin nhanh trong ngày',
+              summary: 'Chào mừng quý vị đến với bản tin tổng hợp tin-tuc-hang-ngay số ngày 20 tháng 12 năm 2026. Trong khoảng 9 phút tới, chúng ta sẽ cùng điểm lại 7 sự kiện chính trị, xã hội Việt Nam và thế giới nổi bật trong ngày 19 tháng 12, kèm phân tích của chuyên gia và đánh giá tổng hợp.',
+              expert: 'Trong nước nổi bật với Lễ kỷ niệm 80 năm Ngày Toàn quốc kháng chiến, vụ cháy nghiêm trọng tại Cần Thơ và cảnh báo về mức sinh thấp nhất trong 65 năm. Quốc tế nóng với căng thẳng Mỹ – Iran tại eo biển Hormuz, tối hậu thư 4 tháng của Israel với Hamas ở Gaza, đòn tấn công nhà máy lọc dầu Ilsky ở Nga và điểm nóng biên giới Thái Lan – Campuchia.',
+              assessment: 'Mời quý vị nhấn nút Phát để nghe liền mạch hoặc chọn từng chương bên dưới.',
+              sources: ['Tổng hợp 19–20/12/2026']
+            },
+            {
+              id: 'ch-1',
+              category: 'VN',
+              timecode: '00:22 – 01:38',
+              startSec: 22,
+              durationSec: 76,
+              title: 'Lễ kỷ niệm 80 năm Ngày Toàn quốc kháng chiến (19/12/1946 – 19/12/2026)',
+              summary: 'Theo Thông tấn xã Việt Nam (Báo Tin Tức) và Báo điện tử Đảng Cộng sản Việt Nam, sáng 19/12 tại Hà Nội đã diễn ra Lễ kỷ niệm trọng thể 80 năm Ngày Toàn quốc kháng chiến với sự tham dự và phát biểu của Tổng Bí thư, Chủ tịch nước Tô Lâm. Bài phát biểu nhấn mạnh sự lãnh đạo đúng đắn của Đảng là nhân tố hàng đầu quyết định thắng lợi cách mạng; tinh thần Ngày 19/12 vẫn nguyên ý nghĩa, gắn với xây dựng, chỉnh đốn Đảng, phòng chống tham nhũng, lãng phí, tiêu cực và bảo vệ cán bộ dám nghĩ, dám làm.',
+              expert: 'Trên Đài Tiếng nói Việt Nam (VOV), PGS.TS Dương Trung Ý nhấn mạnh bản lĩnh, trí tuệ và tư duy độc lập, tự chủ của Đảng trong lịch sử, đồng thời cho rằng toàn dân tộc đang có cơ hội biến ý chí chấn hưng đất nước thành hành động cụ thể trong kỷ nguyên mới. Các tham luận tại Hội thảo khoa học của Học viện Chính trị Quốc gia Hồ Chí Minh (18/12) cũng rút ra bài học về thế trận lòng dân, quốc phòng toàn dân và tinh thần tự lực, tự cường.',
+              assessment: 'Thông điệp xuyên suốt gắn kết di sản lịch sử với nhiệm vụ quản trị hiện tại: củng cố niềm tin xã hội, phát huy nội lực và chỉnh đốn bộ máy.',
+              sources: ['TTXVN / Báo Tin Tức', 'Đảng Cộng sản VN', 'VOV', 'HVCTQG Hồ Chí Minh']
+            },
+            {
+              id: 'ch-2',
+              category: 'VN',
+              timecode: '01:38 – 02:45',
+              startSec: 98,
+              durationSec: 67,
+              title: 'Vụ cháy 5 người tử vong tại Cần Thơ & Công điện 80/CĐ-TTg',
+              summary: 'Theo VietNamNet và Báo Nhân Dân, rạng sáng 19/12 xảy ra vụ cháy dãy 6 căn nhà liền kề tại khu vực chợ Trung An, phường Trung Nhứt, TP Cần Thơ, khiến 5 thành viên trong cùng một gia đình tử vong, trong đó có một thai phụ. Ngay trong ngày, Phó Thủ tướng Thường trực Phạm Gia Túc đã ký Công điện số 80/CĐ-TTg của Thủ tướng Chính phủ yêu cầu Bộ Công an và các địa phương làm rõ trách nhiệm liên quan.',
+              expert: 'Trao đổi với VietNamNet, Đại tá Phạm Quách Hùng (lãnh đạo Phòng Cảnh sát PCCC và CNCH) cho biết căn nhà kết hợp kinh doanh điện thoại, đồng hồ, mắt kính này có hai hướng thoát nạn thông thoáng (phía trước giáp đường, phía sau giáp sông). Tuy nhiên, quãng đường từ các đội chữa cháy đến hiện trường khá xa (từ 9,5 km đến 20 km), đường hẹp và cầu dốc gây khó khăn cho xe chữa cháy.',
+              assessment: 'Vụ việc đặt ra hai vấn đề cần điều tra và rà soát: nguyên nhân các nạn nhân không thể thoát ra dù có hai lối thoát thoáng, cùng bài toán cự ly tiếp cận của lực lượng PCCC tại các khu chợ và nhà ở kết hợp kinh doanh.',
+              sources: ['VietNamNet', 'Báo Nhân Dân']
+            },
+            {
+              id: 'ch-3',
+              category: 'VN',
+              timecode: '02:45 – 03:51',
+              startSec: 165,
+              durationSec: 66,
+              title: 'Mức sinh Việt Nam năm 2026 thấp nhất trong 65 năm',
+              summary: 'Theo VietNamNet và VnEconomy, mức sinh của Việt Nam năm 2026 giảm xuống còn 1,9 con/phụ nữ, tiếp tục dưới mức sinh thay thế và thấp nhất trong 65 năm. Tại Hội nghị Tổng kết ngành Y tế (14/12), Thủ tướng Lê Minh Hưng nhận định đây là thách thức chung của nhiều nước và Chính phủ đang triển khai các giải pháp an sinh về việc làm, thu nhập, nhà ở.',
+              expert: 'Trên VietNamNet, GS Nguyễn Thiện Nhân (nguyên Bí thư Thành ủy TP.HCM) cảnh báo nếu mức sinh duy trì thấp kéo dài, sau 20–25 năm lực lượng lao động sẽ sụt giảm ảnh hưởng tăng trưởng kinh tế; sau 35 năm tổng dân số giảm, gây lãng phí hạ tầng đã đầu tư và đe dọa mất cân đối quỹ Bảo hiểm xã hội. Các chuyên gia trên VnEconomy cũng chỉ ra áp lực thu nhập chưa đủ chi phí nuôi con khiến người trẻ e ngại sinh con.',
+              assessment: 'Mục tiêu năm 2027 nâng mức sinh lên 1,97 con/phụ nữ là nhiều thách thức, đòi hỏi chính sách đồng bộ về thu nhập, nhà ở và chăm sóc trẻ em.',
+              sources: ['VietNamNet', 'VnEconomy']
+            },
+            {
+              id: 'ch-4',
+              category: 'TG',
+              timecode: '03:51 – 05:27',
+              startSec: 231,
+              durationSec: 96,
+              title: 'Căng thẳng Mỹ – Iran tại eo biển Hormuz & động thái ở Quốc hội Mỹ',
+              summary: 'Theo CNN (dẫn qua Iran International) ngày 19/12, Iran mở rộng tấn công tên lửa và máy bay không người lái ra ngoài eo biển Hormuz, nhắm tới vùng biển ngoài khơi Oman và cảng Fujairah (UAE). Theo dữ liệu Vortexa, lưu lượng dầu thô qua Hormuz từng phục hồi lên gần 85% mức trước chiến tranh vào tháng 10 nhưng đã giảm xuống khoảng 60% (8,6 triệu thùng/ngày) vào tuần đầu tháng 12. Trong nước Mỹ, theo VOV, Đảng Dân chủ lên kế hoạch bỏ phiếu chấm dứt cuộc chiến với Iran.',
+              expert: 'Theo AFP và chuyên gia trích dẫn trên The New Indian Express ngày 19/12, hình ảnh vụ cháy tàu LPG Tara Gas cho thấy vết đánh trúng nằm phía trên mớn nước — phù hợp với tên lửa hoặc UAV hơn là thủy lôi như phía Iran tuyên bố, dù thủy lôi vẫn rất có thể hiện diện ở tuyến hàng hải chính. Tạp chí War on the Rocks nhận định hai bên hiện mắc kẹt trong các đòn đáp trả cường độ thấp mà chưa có triển vọng hòa đàm. Trên Just Security, nhà phân tích Cole Bucy chỉ ra tranh luận nội bộ Mỹ: phe muốn chấm dứt chiến tranh lo ngại giá nhiên liệu tăng và thương vong kéo dài, còn phe diều hâu cảnh báo nỗ lực cắt ngân sách có thể bị coi như nhượng bộ Tehran.',
+              assessment: 'Cuộc đối đầu tạo sức ép kép lên cả chuỗi cung ứng năng lượng toàn cầu (nhiều tàu phải chuyển điểm trung chuyển tới tận bờ tây Ấn Độ) lẫn chia rẽ nội bộ chính trường Mỹ.',
+              sources: ['CNN / Iran Intl', 'AFP / New Indian Express', 'War on the Rocks', 'Just Security', 'VOV']
+            },
+            {
+              id: 'ch-5',
+              category: 'TG',
+              timecode: '05:27 – 06:15',
+              startSec: 327,
+              durationSec: 48,
+              title: 'Israel ra tối hậu thư 4 tháng cho Hamas giải giáp ở Gaza',
+              summary: 'Theo The Times of Israel ngày 19/12, Thủ tướng Israel Gadi Eisenkot lên kế hoạch đặt thời hạn 4 tháng buộc Hamas giải giáp vũ khí tại Dải Gaza, nếu không sẽ đối mặt với một chiến dịch quân sự mới của IDF. Ông nhấn mạnh IDF có toàn quyền hành động trước mọi mối đe dọa an ninh.',
+              expert: 'War on the Rocks lưu ý việc chính phủ mới do Thủ tướng Gadi Eisenkot lãnh đạo (sau khi liên minh của cựu Thủ tướng Netanyahu mất ghế) là thay đổi chính trị lớn tại Israel liên quan đến cuộc xung đột. Bản thân ông Eisenkot cũng thừa nhận không kỳ vọng Hamas sẽ tự nguyện giao nộp vũ khí.',
+              assessment: 'Thời hạn 4 tháng vừa mang tính răn đe nhằm trấn an dư luận trong nước, vừa tiềm ẩn nguy cơ tái bùng phát chiến dịch quy mô lớn tại Gaza nếu thiếu cơ chế trung gian mới.',
+              sources: ['The Times of Israel', 'War on the Rocks']
+            },
+            {
+              id: 'ch-6',
+              category: 'TG',
+              timecode: '06:15 – 06:58',
+              startSec: 375,
+              durationSec: 43,
+              title: 'Ukraine tấn công nhà máy lọc dầu Ilsky ở miền Nam nước Nga',
+              summary: 'Theo The Straits Times (dẫn Reuters) và RBC-Ukraine, ngày 19/12 quân đội Ukraine tuyên bố đã tấn công nhà máy lọc dầu Ilsky ở vùng Krasnodar (Nga) — cơ sở công suất hơn 6 triệu tấn/năm cung cấp nhiên liệu phục vụ chiến sự. Phía Nga xác nhận hỏa hoạn tại quận Seversky và tuyên bố phòng không đã bắn hạ 180 UAV Ukraine trong đêm.',
+              expert: 'Theo RBC-Ukraine, đây là lần thứ 9 nhà máy Ilsky bị tấn công trong năm 2026 và là lần thứ 3 chỉ trong hơn một tháng.',
+              assessment: 'Chuỗi đòn đánh tầm xa liên tiếp phản ánh chiến lược duy trì sức ép lên hạ tầng hậu cần nhiên liệu của Nga, bất chấp mật độ đánh chặn cao.',
+              sources: ['The Straits Times / Reuters', 'RBC-Ukraine']
+            },
+            {
+              id: 'ch-7',
+              category: 'TG',
+              timecode: '06:58 – 07:28',
+              startSec: 418,
+              durationSec: 30,
+              title: 'Điểm nóng ASEAN: Quan hệ biên giới Thái Lan – Campuchia',
+              summary: 'Theo The Star, Thủ tướng Thái Lan chuẩn bị kiểm tra một con đập của Campuchia bị phía Thái Lan cáo buộc liên quan đến diện tích 3.000 mét vuông đất bị mất.',
+              expert: 'Trong bài viết trên Fulcrum (Viện ISEAS – Yusof Ishak), giới phân tích cảnh báo sự xói mòn của các ràng buộc kinh tế chung cùng áp lực từ các nhóm dân tộc chủ nghĩa đang khiến biên giới hai nước có nguy cơ quân sự hóa; nếu thiếu đối thoại ngoại giao và giám sát dân sự, cả hai nền kinh tế đều chịu tổn thất dài hạn.',
+              assessment: 'Đây là điểm nóng khu vực Đông Nam Á cần tiếp tục theo dõi sát về tín hiệu ngoại giao song phương trong thời gian tới.',
+              sources: ['The Star', 'Fulcrum / ISEAS']
+            },
+            {
+              id: 'ch-8',
+              category: 'Tổng kết',
+              timecode: '07:28 – 07:51',
+              startSec: 448,
+              durationSec: 23,
+              title: 'Tổng kết bức tranh & Lời chào kết',
+              summary: 'Tóm lược ngày 19–20/12: Ở trong nước, các thông tin tập trung vào nội lực chính trị và các bài toán dân sinh dài hạn như PCCC và mức sinh. Trên thế giới, an ninh năng lượng tại eo biển Hormuz, tối hậu thư Gaza và xung đột Nga – Ukraine tiếp tục là các biến số địa chính trị lớn.',
+              expert: 'Cảm ơn quý vị đã lắng nghe bản tin tin-tuc-hang-ngay. Hãy lưu tập hoặc cài ứng dụng lên màn hình chính điện thoại để tiện nghe mỗi sáng.',
+              assessment: 'Hẹn gặp lại quý vị trong số phát sóng tiếp theo!',
+              sources: ['tin-tuc-hang-ngay']
+            }
+          ]
+        }
+      ];
+
+      // State
+      let episodes = loadEpisodes();
+      let meta = loadMeta();
+      let currentEpisodeId = episodes[0]?.id || null;
+      let activeTab = 'player';
+      let chapterFilter = 'all';
+      let libFilter = 'all';
+      let libSearch = '';
+      let expandedChapterId = 'ch-1';
+
+      // Audio Engine (Real Studio MP3 + SpeechSynthesis fallback)
+      const audioEl = () => document.getElementById('podcast-audio');
+      let isPlaying = false;
+      let isPaused = false;
+      let currentChapterIdx = 0;
+      let voices = [];
+      let playbackRate = 1.0;
+      let readMode = 'full';
+      let elapsedTimer = null;
+      let currentChapterElapsed = 0;
+      let deferredInstallPrompt = null;
+      let pendingDeleteEpisodeId = null;
+      let loadedAudioEpisodeId = null;
+      let customAudioBlobs = {};
+
+      function getEpisodeAudioSrc(ep) {
+        if (!ep) return null;
+        if (customAudioBlobs[ep.id]) return customAudioBlobs[ep.id];
+        return ep.audioSrc || null;
+      }
+
+      function isUsingStudioAudio(ep) {
+        return !!getEpisodeAudioSrc(ep);
+      }
+
+      function loadEpisodes() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              const builtIn = DEFAULT_EPISODES[0];
+              const idx = parsed.findIndex(e => e.id === builtIn.id);
+              if (idx >= 0) {
+                parsed[idx].audioSrc = builtIn.audioSrc;
+                parsed[idx].audioDurationSec = builtIn.audioDurationSec;
+                parsed[idx].chapters = builtIn.chapters;
+              }
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_EPISODES));
+      }
+
+      function saveEpisodes() {
+        try {
+          const clean = episodes.map(ep => {
+            if (ep.isBuiltIn) {
+              const copy = { ...ep };
+              delete copy.audioSrc;
+              return copy;
+            }
+            return ep;
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+        } catch (e) {}
+      }
+
+      function loadMeta() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { bookmarked: {}, listened: {} };
+      }
+
+      function saveMeta() {
+        try { localStorage.setItem(STATE_KEY, JSON.stringify(meta)); } catch (e) {}
+      }
+
+      function loadTheme() {
+        try {
+          const t = localStorage.getItem(THEME_KEY);
+          if (t === 'light') document.documentElement.classList.remove('dark');
+          else document.documentElement.classList.add('dark');
+        } catch (e) {}
+        updateThemeIcon();
+      }
+
+      function toggleTheme() {
+        document.documentElement.classList.toggle('dark');
+        const isDark = document.documentElement.classList.contains('dark');
+        try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+        updateThemeIcon();
+      }
+
+      function updateThemeIcon() {
+        const icon = document.getElementById('theme-icon');
+        if (!icon) return;
+        const isDark = document.documentElement.classList.contains('dark');
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        refreshIcons();
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const el = document.createElement('div');
+        const color = type === 'success'
+          ? 'bg-emerald-600/95 text-white border-emerald-400/40'
+          : type === 'error'
+          ? 'bg-rose-600/95 text-white border-rose-400/40'
+          : 'bg-slate-800/95 text-slate-100 border-slate-600/50';
+        el.className = `toast-enter pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl ${color}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDateVN(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return isoDate;
+      }
+
+      function formatSec(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function getCurrentEpisode() {
+        return episodes.find(e => e.id === currentEpisodeId) || episodes[0] || null;
+      }
+
+      function getEpisodeTotalSec(ep) {
+        if (!ep) return 0;
+        if (ep.audioDurationSec) return ep.audioDurationSec;
+        if (!Array.isArray(ep.chapters)) return 0;
+        return ep.chapters.reduce((sum, ch) => sum + (Number(ch.durationSec) || estimateChapterSec(ch)), 0);
+      }
+
+      function estimateChapterSec(ch) {
+        const txt = `${ch.summary || ''} ${ch.expert || ''} ${ch.assessment || ''}`.trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        return Math.max(20, Math.round((words / 140) * 60));
+      }
+
+      function getChapterSpeechText(ch) {
+        const parts = [];
+        if (ch.title) parts.push(ch.title + '.');
+        if (readMode === 'full' || readMode === 'summary') {
+          if (ch.summary) parts.push(ch.summary);
+        }
+        if (readMode === 'full' || readMode === 'expert') {
+          if (ch.expert) parts.push('Phân tích chuyên gia: ' + ch.expert);
+        }
+        if (readMode === 'full' || readMode === 'assessment') {
+          if (ch.assessment) parts.push('Đánh giá tổng hợp: ' + ch.assessment);
+        }
+        return parts.join(' ');
+      }
+
+      function updateAudioBadge() {
+        const ep = getCurrentEpisode();
+        const bar = document.getElementById('studio-audio-bar');
+        const label = document.getElementById('audio-source-label');
+        const hint = document.getElementById('voice-hint');
+        if (!ep || !bar || !label) return;
+        if (isUsingStudioAudio(ep)) {
+          const dur = formatSec(getEpisodeTotalSec(ep));
+          bar.className = 'mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-left';
+          label.className = 'text-[11px] font-semibold text-emerald-300 truncate';
+          label.textContent = customAudioBlobs[ep.id]
+            ? `Đang dùng file audio đính kèm • ${dur}`
+            : `Giọng đọc phòng thu Tiếng Việt chuẩn (vi-VN) • ${dur}`;
+          if (hint) hint.classList.add('hidden');
+        } else {
+          bar.className = 'mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-left';
+          label.className = 'text-[11px] font-semibold text-amber-300 truncate';
+          label.textContent = 'Chế độ đọc văn bản (chưa gắn file audio)';
+          if (hint) hint.classList.remove('hidden');
+        }
+      }
+
+      function populateVoices() {
+        const sel = document.getElementById('select-voice');
+        if (!sel) return;
+        const ep = getCurrentEpisode();
+        if (isUsingStudioAudio(ep)) {
+          sel.innerHTML = '<option value="studio">Phòng thu Tiếng Việt (vi-VN) — Chuẩn</option>';
+          sel.disabled = true;
+          updateAudioBadge();
+          return;
+        }
+        sel.disabled = false;
+        if (!('speechSynthesis' in window)) {
+          sel.innerHTML = '<option value="">Trình duyệt không hỗ trợ đọc âm thanh</option>';
+          updateAudioBadge();
+          return;
+        }
+        voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0) {
+          sel.innerHTML = '<option value="">Giọng mặc định thiết bị</option>';
+          updateAudioBadge();
+          return;
+        }
+        const viVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('vi'));
+        const otherVoices = voices.filter(v => !(v.lang || '').toLowerCase().startsWith('vi')).slice(0, 10);
+        const list = viVoices.length > 0 ? [...viVoices, ...otherVoices] : otherVoices;
+
+        sel.innerHTML = '';
+        list.forEach((v, idx) => {
+          const opt = document.createElement('option');
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (viVoices.length > 0 && idx === 0) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        updateAudioBadge();
+      }
+
+      function ensureStudioAudioLoaded(ep) {
+        const a = audioEl();
+        const src = getEpisodeAudioSrc(ep);
+        if (!a || !src) return false;
+        if (loadedAudioEpisodeId !== ep.id || a.src !== src) {
+          a.src = src;
+          a.load();
+          loadedAudioEpisodeId = ep.id;
+        }
+        a.playbackRate = playbackRate;
+        return true;
+      }
+
+      function stopSpeech() {
+        const a = audioEl();
+        if (a) {
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
+        }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+        isPlaying = false;
+        isPaused = false;
+        currentChapterElapsed = 0;
+        updatePlayerUI();
+      }
+
+      function syncChapterByTime(sec) {
+        const ep = getCurrentEpisode();
+        if (!ep || !ep.chapters) return;
+        let activeIdx = 0;
+        for (let i = 0; i < ep.chapters.length; i++) {
+          const st = typeof ep.chapters[i].startSec === 'number' ? ep.chapters[i].startSec : 0;
+          if (sec >= st) activeIdx = i;
+        }
+        if (activeIdx !== currentChapterIdx) {
+          currentChapterIdx = activeIdx;
+          expandedChapterId = ep.chapters[activeIdx].id;
+          renderChapters();
+        }
+      }
+
+      function speakChapter(idx) {
+        const ep = getCurrentEpisode();
+        if (!ep || !ep.chapters || idx < 0 || idx >= ep.chapters.length) {
+          stopSpeech();
+          return;
+        }
+        if (isUsingStudioAudio(ep)) {
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+          }
+          const a = audioEl();
+          ensureStudioAudioLoaded(ep);
+          const ch = ep.chapters[idx];
+          const targetSec = typeof ch.startSec === 'number' ? ch.startSec : 0;
+          currentChapterIdx = idx;
+          expandedChapterId = ch.id;
+          try { a.currentTime = targetSec; } catch (e) {}
+          a.playbackRate = playbackRate;
+          a.play().then(() => {
+            isPlaying = true;
+            isPaused = false;
+            renderChapters();
+            updatePlayerUI();
+          }).catch(() => {
+            showToast('Hãy nhấn nút Phát thêm lần nữa để kích hoạt âm thanh.', 'info');
+          });
+          return;
+        }
+
+        if (!('speechSynthesis' in window)) {
+          showToast('Trình duyệt không hỗ trợ đọc giọng nói.', 'error');
+          return;
+        }
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+
+        currentChapterIdx = idx;
+        expandedChapterId = ep.chapters[idx].id;
+        currentChapterElapsed = 0;
+        isPlaying = true;
+        isPaused = false;
+
+        const ch = ep.chapters[idx];
+        const utter = new SpeechSynthesisUtterance(getChapterSpeechText(ch));
+        utter.lang = 'vi-VN';
+        utter.rate = playbackRate;
+
+        const selVoice = document.getElementById('select-voice')?.value;
+        if (selVoice && voices.length > 0) {
+          const found = voices.find(v => v.name === selVoice);
+          if (found) utter.voice = found;
+        } else {
+          const vi = voices.find(v => (v.lang || '').toLowerCase().startsWith('vi'));
+          if (vi) utter.voice = vi;
+        }
+
+        utter.onend = () => {
+          if (!isPlaying || isPaused) return;
+          if (currentChapterIdx + 1 < ep.chapters.length) {
+            speakChapter(currentChapterIdx + 1);
+          } else {
+            meta.listened[ep.id] = true;
+            saveMeta();
+            stopSpeech();
+            showToast('Đã nghe xong toàn bộ tập podcast!', 'success');
+            renderEpisodeHero();
+            renderLibrary();
+          }
+        };
+        utter.onerror = () => {
+          if (elapsedTimer) { clearInterval(elapsedTimer); elapsedTimer = null; }
+        };
+
+        elapsedTimer = setInterval(() => {
+          if (isPlaying && !isPaused) {
+            currentChapterElapsed += 0.5 * playbackRate;
+            updateProgressBar();
+          }
+        }, 500);
+
+        window.speechSynthesis.speak(utter);
+        renderChapters();
+        updatePlayerUI();
+      }
+
+      function togglePlayPause() {
+        const ep = getCurrentEpisode();
+        if (!ep || !ep.chapters || ep.chapters.length === 0) return;
+
+        if (isUsingStudioAudio(ep)) {
+          const a = audioEl();
+          ensureStudioAudioLoaded(ep);
+          if (!a.paused && isPlaying) {
+            a.pause();
+            isPaused = true;
+            updatePlayerUI();
+          } else {
+            a.playbackRate = playbackRate;
+            a.play().then(() => {
+              isPlaying = true;
+              isPaused = false;
+              updatePlayerUI();
+            }).catch(() => {
+              showToast('Không thể tự động phát. Vui lòng thử bấm lại.', 'error');
+            });
+          }
+          return;
+        }
+
+        if (!isPlaying) {
+          speakChapter(currentChapterIdx || 0);
+          return;
+        }
+        if (isPaused) {
+          try { window.speechSynthesis.resume(); } catch (e) {}
+          isPaused = false;
+        } else {
+          try { window.speechSynthesis.pause(); } catch (e) {}
+          isPaused = true;
+        }
+        updatePlayerUI();
+      }
+
+      function updateProgressBar() {
+        const ep = getCurrentEpisode();
+        if (!ep) return;
+        const seek = document.getElementById('mini-seek');
+        const timeEl = document.getElementById('mini-time');
+
+        if (isUsingStudioAudio(ep)) {
+          const a = audioEl();
+          const total = (a && a.duration && isFinite(a.duration)) ? a.duration : Math.max(1, getEpisodeTotalSec(ep));
+          const cur = (a && isFinite(a.currentTime)) ? a.currentTime : 0;
+          const pct = Math.min(100, Math.max(0, (cur / total) * 100));
+          if (seek) seek.value = pct.toFixed(1);
+          if (timeEl) timeEl.textContent = `${formatSec(cur)} / ${formatSec(total)}`;
+          return;
+        }
+
+        const total = Math.max(1, getEpisodeTotalSec(ep));
+        let done = 0;
+        for (let i = 0; i < currentChapterIdx; i++) {
+          done += Number(ep.chapters[i].durationSec) || estimateChapterSec(ep.chapters[i]);
+        }
+        const currDur = Number(ep.chapters[currentChapterIdx]?.durationSec) || estimateChapterSec(ep.chapters[currentChapterIdx] || {});
+        done += Math.min(currentChapterElapsed, currDur);
+        const pct = Math.min(100, (done / total) * 100);
+        if (seek) seek.value = pct.toFixed(1);
+        if (timeEl) timeEl.textContent = `${formatSec(done)} / ${formatSec(total)}`;
+      }
+
+      function updatePlayerUI() {
+        const ep = getCurrentEpisode();
+        const activePlay = isPlaying && !isPaused;
+        const heroEq = document.getElementById('hero-eq');
+        if (heroEq) {
+          if (activePlay) heroEq.classList.add('playing');
+          else heroEq.classList.remove('playing');
+        }
+        const heroIcon = document.getElementById('hero-play-icon');
+        const miniIcon = document.getElementById('mini-play-icon');
+        const heroLabel = document.getElementById('hero-play-label');
+        if (heroIcon) heroIcon.setAttribute('data-lucide', activePlay ? 'pause' : 'play');
+        if (miniIcon) miniIcon.setAttribute('data-lucide', activePlay ? 'pause' : 'play');
+        if (heroLabel) heroLabel.textContent = activePlay ? 'Tạm dừng' : (isPaused ? 'Tiếp tục nghe' : 'Nghe bản tin');
+
+        const miniTitle = document.getElementById('mini-title');
+        const miniChap = document.getElementById('mini-chapter');
+        if (ep && miniTitle && miniChap) {
+          miniTitle.textContent = ep.title;
+          const ch = ep.chapters[currentChapterIdx];
+          miniChap.textContent = ch
+            ? `${activePlay ? 'Đang phát' : (isPaused ? 'Tạm dừng' : 'Sẵn sàng')}: ${ch.title}`
+            : 'Sẵn sàng phát';
+        }
+        updateProgressBar();
+        refreshIcons();
+      }
+
+      // Render functions
+      function switchTab(tab) {
+        activeTab = tab;
+        ['player', 'library', 'create', 'install'].forEach(t => {
+          const sec = document.getElementById(`tab-${t}`);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tab;
+          btn.className = active
+            ? 'nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-bold bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow transition'
+            : 'nav-tab flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        });
+        document.querySelectorAll('.mobile-nav-tab').forEach(btn => {
+          const active = btn.getAttribute('data-tab') === tab;
+          btn.className = active
+            ? 'mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-orange-400 transition'
+            : 'mobile-nav-tab flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-slate-400 transition';
+        });
+        if (tab === 'library') renderLibrary();
+        if (tab === 'create' && document.getElementById('draft-chapters-container').children.length === 0) {
+          initCreateForm();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        refreshIcons();
+      }
+
+      function renderEpisodeHero() {
+        const ep = getCurrentEpisode();
+        if (!ep) return;
+        const totalMin = Math.max(1, Math.round(getEpisodeTotalSec(ep) / 60));
+        document.getElementById('ep-badge').textContent = ep.isBuiltIn ? 'Số mới nhất' : 'Tập tự tạo';
+        document.getElementById('ep-date').textContent = formatDateVN(ep.date);
+        document.getElementById('ep-duration').textContent = `~${totalMin} phút`;
+        document.getElementById('ep-title').textContent = ep.title;
+        document.getElementById('ep-subtitle').textContent = ep.subtitle || 'Tổng hợp tin nóng Chính trị – Xã hội & Thế giới theo khung 3 lớp.';
+
+        const isSaved = !!meta.bookmarked[ep.id];
+        const isDone = !!meta.listened[ep.id];
+        const bmBtn = document.getElementById('btn-hero-bookmark');
+        const lsBtn = document.getElementById('btn-hero-listened');
+        bmBtn.className = isSaved
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-500/40 transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 text-slate-200 text-xs font-semibold border border-slate-700 hover:bg-slate-700/80 transition';
+        lsBtn.className = isDone
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/40 transition'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800/80 text-slate-200 text-xs font-semibold border border-slate-700 hover:bg-slate-700/80 transition';
+        document.getElementById('hero-listened-label').textContent = isDone ? 'Đã nghe xong' : 'Đánh dấu đã nghe';
+        refreshIcons();
+      }
+
+      function renderChapterFilterButtons() {
+        document.querySelectorAll('.ch-filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-ch-filter') === chapterFilter;
+          btn.className = active
+            ? 'ch-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-500 text-white transition'
+            : 'ch-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800/70 dark:bg-slate-800/70 bg-slate-200 text-slate-300 dark:text-slate-300 text-slate-700 hover:opacity-90 transition';
+        });
+      }
+
+      function renderChapters() {
+        const ep = getCurrentEpisode();
+        const container = document.getElementById('chapter-list');
+        if (!ep || !container) return;
+
+        renderChapterFilterButtons();
+        const items = ep.chapters.map((ch, originalIdx) => ({ ch, originalIdx }))
+          .filter(({ ch }) => {
+            if (chapterFilter === 'all') return true;
+            return ch.category === chapterFilter;
+          });
+
+        document.getElementById('chapter-count').textContent = `${items.length} chương`;
+
+        if (items.length === 0) {
+          container.innerHTML = `<div class="p-6 text-center rounded-2xl border border-dashed border-slate-700 text-xs text-slate-400">Không có chương nào khớp bộ lọc.</div>`;
+          return;
+        }
+
+        container.innerHTML = items.map(({ ch, originalIdx }) => {
+          const isCurrent = isPlaying && currentChapterIdx === originalIdx;
+          const isExpanded = expandedChapterId === ch.id;
+          const catColor = ch.category === 'VN'
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+            : ch.category === 'TG'
+            ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+            : 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+          const catLabel = ch.category === 'VN' ? 'Việt Nam' : ch.category === 'TG' ? 'Thế giới' : ch.category;
+          const sourcesHtml = (ch.sources || []).map(s =>
+            `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-slate-800/80 dark:bg-slate-800/80 bg-slate-200 text-slate-300 dark:text-slate-300 text-slate-700">${escapeHtml(s)}</span>`
+          ).join('');
+
+          return `
+            <article class="rounded-2xl border transition ${isCurrent ? 'border-orange-500/70 bg-orange-500/5' : 'border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/60 dark:bg-slate-900/60 bg-white'}">
+              <div class="p-3.5 sm:p-4 flex items-start gap-3">
+                <button type="button" data-play-ch="${originalIdx}" title="Phát chương này" class="mt-0.5 w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition ${isCurrent ? 'bg-orange-500 text-white shadow' : 'bg-slate-800 dark:bg-slate-800 bg-slate-200 text-slate-200 dark:text-slate-200 text-slate-700 hover:bg-orange-500 hover:text-white'}">
+                  <i data-lucide="${isCurrent && !isPaused ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
+                </button>
+                <div class="flex-1 min-w-0 cursor-pointer" data-toggle-ch="${escapeHtml(ch.id)}">
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${catColor}">${escapeHtml(catLabel)}</span>
+                    <span class="text-[11px] text-slate-400 tabular-nums">${escapeHtml(ch.timecode || '')}</span>
+                  </div>
+                  <h3 class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(ch.title)}</h3>
+                </div>
+                <button type="button" data-toggle-ch="${escapeHtml(ch.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-orange-400 transition shrink-0" aria-label="Mở rộng nội dung">
+                  <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4"></i>
+                </button>
+              </div>
+              ${isExpanded ? `
+                <div class="px-4 pb-4 pt-1 border-t border-slate-800/70 dark:border-slate-800/70 border-slate-200 space-y-2.5 text-xs leading-relaxed">
+                  <div class="p-3 rounded-xl bg-slate-950/50 dark:bg-slate-950/50 bg-slate-50 border border-slate-800/60 dark:border-slate-800/60 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-orange-400 mb-1">1. Tóm tắt tin</div>
+                    <p class="text-slate-200 dark:text-slate-200 text-slate-800">${escapeHtml(ch.summary)}</p>
+                  </div>
+                  ${ch.expert ? `
+                  <div class="p-3 rounded-xl bg-slate-950/50 dark:bg-slate-950/50 bg-slate-50 border border-slate-800/60 dark:border-slate-800/60 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">2. Phân tích chuyên gia</div>
+                    <p class="text-slate-200 dark:text-slate-200 text-slate-800">${escapeHtml(ch.expert)}</p>
+                  </div>` : ''}
+                  ${ch.assessment ? `
+                  <div class="p-3 rounded-xl bg-slate-950/50 dark:bg-slate-950/50 bg-slate-50 border border-slate-800/60 dark:border-slate-800/60 border-slate-200">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">3. Đánh giá tổng hợp</div>
+                    <p class="text-slate-200 dark:text-slate-200 text-slate-800">${escapeHtml(ch.assessment)}</p>
+                  </div>` : ''}
+                  ${sourcesHtml ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-[10px] text-slate-400 font-semibold">Nguồn:</span>${sourcesHtml}</div>` : ''}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      function renderLibrary() {
+        document.querySelectorAll('.lib-filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-lib-filter') === libFilter;
+          btn.className = active
+            ? 'lib-filter-btn px-3 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white shrink-0 transition'
+            : 'lib-filter-btn px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/70 dark:bg-slate-800/70 bg-slate-200 text-slate-300 dark:text-slate-300 text-slate-700 shrink-0 transition';
+        });
+
+        const container = document.getElementById('library-list');
+        if (!container) return;
+
+        const q = libSearch.trim().toLowerCase();
+        const filtered = episodes.filter(ep => {
+          if (libFilter === 'saved' && !meta.bookmarked[ep.id]) return false;
+          if (libFilter === 'listened' && !meta.listened[ep.id]) return false;
+          if (libFilter === 'unlistened' && meta.listened[ep.id]) return false;
+          if (q) {
+            const hay = `${ep.title} ${ep.subtitle} ${ep.date} ${(ep.chapters || []).map(c => `${c.title} ${c.summary} ${c.expert}`).join(' ')}`.toLowerCase();
+            return hay.includes(q);
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="sm:col-span-2 p-8 text-center rounded-2xl border border-dashed border-slate-700 text-xs text-slate-400">Chưa tìm thấy tập podcast nào khớp bộ lọc.</div>`;
+          return;
+        }
+
+        const coverSrc = document.getElementById('cover-asset-ref')?.getAttribute('src') || '';
+        container.innerHTML = filtered.map(ep => {
+          const totalMin = Math.max(1, Math.round(getEpisodeTotalSec(ep) / 60));
+          const isSaved = !!meta.bookmarked[ep.id];
+          const isDone = !!meta.listened[ep.id];
+          const isCurrent = ep.id === currentEpisodeId;
+          return `
+            <div class="rounded-2xl border p-3.5 flex flex-col justify-between gap-3 transition ${isCurrent ? 'border-orange-500/60 bg-orange-500/5' : 'border-slate-800 dark:border-slate-800 border-slate-200 bg-slate-900/60 dark:bg-slate-900/60 bg-white'}">
+              <div class="flex gap-3">
+                <img src="${coverSrc}" alt="Bìa" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1">
+                    <span>${formatDateVN(ep.date)}</span>
+                    <span>•</span>
+                    <span>~${totalMin} phút</span>
+                    ${isDone ? '<span class="text-emerald-400 font-bold">• Đã nghe</span>' : ''}
+                  </div>
+                  <h3 class="text-xs sm:text-sm font-bold leading-snug line-clamp-2">${escapeHtml(ep.title)}</h3>
+                  <p class="text-[11px] text-slate-400 mt-1 line-clamp-2">${escapeHtml(ep.subtitle || '')}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-800/60 dark:border-slate-800/60 border-slate-200">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-lib-open="${escapeHtml(ep.id)}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-orange-500 text-white text-[11px] font-bold hover:bg-orange-600 transition">
+                    <i data-lucide="play" class="w-3 h-3 fill-current"></i>
+                    <span>Nghe</span>
+                  </button>
+                  <button type="button" data-lib-bm="${escapeHtml(ep.id)}" class="p-1.5 rounded-lg ${isSaved ? 'text-amber-400' : 'text-slate-400'} hover:bg-slate-800/60 transition" title="Lưu tập">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                ${!ep.isBuiltIn ? `
+                  <button type="button" data-lib-del="${escapeHtml(ep.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800/60 transition" title="Xóa tập">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                ` : '<span class="text-[10px] text-slate-500">Số mẫu</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+        refreshIcons();
+      }
+
+      // Create Episode Draft Builder
+      let draftChapters = [];
+
+      function getEmptyTemplateChapters() {
+        return [
+          { category: 'Mở đầu', timecode: '00:00 – 00:45', title: 'Chào mừng & Điểm tin nhanh', summary: '', expert: '', assessment: '', sources: '' },
+          { category: 'VN', timecode: '00:45 – 02:15', title: 'Tin nóng Chính trị / Điều hành VN', summary: '', expert: '', assessment: '', sources: '' },
+          { category: 'VN', timecode: '02:15 – 03:45', title: 'Tin Xã hội / Dân sinh VN', summary: '', expert: '', assessment: '', sources: '' },
+          { category: 'TG', timecode: '03:45 – 05:45', title: 'Điểm nóng Chính trị Thế giới số 1', summary: '', expert: '', assessment: '', sources: '' },
+          { category: 'TG', timecode: '05:45 – 07:30', title: 'Điểm nóng Chính trị Thế giới số 2', summary: '', expert: '', assessment: '', sources: '' },
+          { category: 'Tổng kết', timecode: '07:30 – 09:00', title: 'Tổng kết & Lời chào kết', summary: '', expert: '', assessment: '', sources: '' }
+        ];
+      }
+
+      function initCreateForm(useTemplate = false) {
+        const dateEl = document.getElementById('new-ep-date');
+        if (dateEl && !dateEl.value) {
+          dateEl.value = new Date().toISOString().slice(0, 10);
+        }
+        draftChapters = useTemplate ? getEmptyTemplateChapters() : [
+          { category: 'VN', timecode: '00:00 – 02:00', title: '', summary: '', expert: '', assessment: '', sources: '' }
+        ];
+        renderDraftChapters();
+      }
+
+      function updateDraftDuration() {
+        let totalSec = 0;
+        draftChapters.forEach(c => {
+          totalSec += estimateChapterSec(c);
+        });
+        const m = Math.round(totalSec / 60);
+        const el = document.getElementById('draft-est-duration');
+        if (el) el.textContent = `Ước tính: ~${m} phút (${totalSec}s)`;
+      }
+
+      function renderDraftChapters() {
+        const container = document.getElementById('draft-chapters-container');
+        if (!container) return;
+        container.innerHTML = draftChapters.map((ch, idx) => `
+          <div class="rounded-xl border border-slate-700/80 dark:border-slate-700/80 border-slate-300 bg-slate-950/40 dark:bg-slate-950/40 bg-slate-50 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-orange-400">Chương ${idx + 1}</span>
+              ${draftChapters.length > 1 ? `<button type="button" data-remove-draft="${idx}" class="text-[11px] text-rose-400 hover:underline">Xóa chương</button>` : ''}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select data-draft-idx="${idx}" data-draft-field="category" class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs">
+                <option value="Mở đầu" ${ch.category === 'Mở đầu' ? 'selected' : ''}>Mở đầu</option>
+                <option value="VN" ${ch.category === 'VN' ? 'selected' : ''}>Việt Nam</option>
+                <option value="TG" ${ch.category === 'TG' ? 'selected' : ''}>Thế giới</option>
+                <option value="Tổng kết" ${ch.category === 'Tổng kết' ? 'selected' : ''}>Tổng kết</option>
+              </select>
+              <input data-draft-idx="${idx}" data-draft-field="timecode" type="text" value="${escapeHtml(ch.timecode)}" placeholder="00:00 – 01:30" class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs" />
+              <input data-draft-idx="${idx}" data-draft-field="sources" type="text" value="${escapeHtml(ch.sources)}" placeholder="Nguồn (phân cách dấu phẩy)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs" />
+            </div>
+            <input data-draft-idx="${idx}" data-draft-field="title" type="text" value="${escapeHtml(ch.title)}" placeholder="Tiêu đề tin / chương *" required class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs" />
+            <textarea data-draft-idx="${idx}" data-draft-field="summary" rows="2" placeholder="1. Tóm tắt diễn biến tin..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs">${escapeHtml(ch.summary)}</textarea>
+            <textarea data-draft-idx="${idx}" data-draft-field="expert" rows="2" placeholder="2. Phân tích, đánh giá của chuyên gia (nếu có)..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs">${escapeHtml(ch.expert)}</textarea>
+            <textarea data-draft-idx="${idx}" data-draft-field="assessment" rows="1" placeholder="3. Đánh giá tổng hợp / tác động..." class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-900 bg-white border border-slate-700 dark:border-slate-700 border-slate-300 text-xs">${escapeHtml(ch.assessment)}</textarea>
+          </div>
+        `).join('');
+        updateDraftDuration();
+      }
+
+      // Copy fallback helper
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Đã sao chép prompt mẫu!', 'success');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Đã sao chép prompt mẫu!', 'success');
+        } catch (e) {
+          showToast('Không thể sao chép tự động.', 'error');
+        }
+        ta.remove();
+      }
+
+      // Event bindings
+      function bindEvents() {
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+
+        document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('btn-hero-play').addEventListener('click', togglePlayPause);
+        document.getElementById('btn-mini-play').addEventListener('click', togglePlayPause);
+        document.getElementById('btn-stop').addEventListener('click', stopSpeech);
+        document.getElementById('btn-prev').addEventListener('click', () => {
+          if (currentChapterIdx > 0) speakChapter(currentChapterIdx - 1);
+          else speakChapter(0);
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+          const ep = getCurrentEpisode();
+          if (ep && currentChapterIdx + 1 < ep.chapters.length) speakChapter(currentChapterIdx + 1);
+        });
+
+        document.getElementById('select-speed').addEventListener('change', (e) => {
+          playbackRate = Number(e.target.value) || 1.0;
+          const ep = getCurrentEpisode();
+          if (isUsingStudioAudio(ep)) {
+            const a = audioEl();
+            if (a) a.playbackRate = playbackRate;
+          } else if (isPlaying && !isPaused) {
+            speakChapter(currentChapterIdx);
+          }
+          showToast(`Tốc độ đọc: ${playbackRate}x`);
+        });
+        const aEl = audioEl();
+        if (aEl) {
+          aEl.addEventListener('timeupdate', () => {
+            if (isUsingStudioAudio(getCurrentEpisode())) {
+              updateProgressBar();
+              syncChapterByTime(aEl.currentTime);
+            }
+          });
+          aEl.addEventListener('ended', () => {
+            const ep = getCurrentEpisode();
+            if (ep) {
+              meta.listened[ep.id] = true;
+              saveMeta();
+              renderEpisodeHero();
+              renderLibrary();
+            }
+            isPlaying = false;
+            isPaused = false;
+            updatePlayerUI();
+            showToast('Đã phát xong toàn bộ tập podcast!', 'success');
+          });
+          aEl.addEventListener('loadedmetadata', () => {
+            updateProgressBar();
+          });
+        }
+
+        const seekEl = document.getElementById('mini-seek');
+        if (seekEl) {
+          seekEl.addEventListener('input', (e) => {
+            const ep = getCurrentEpisode();
+            if (!ep || !isUsingStudioAudio(ep)) return;
+            const a = audioEl();
+            const total = (a && a.duration && isFinite(a.duration)) ? a.duration : getEpisodeTotalSec(ep);
+            const target = (Number(e.target.value) / 100) * total;
+            try { a.currentTime = target; } catch (err) {}
+            syncChapterByTime(target);
+            updateProgressBar();
+          });
+        }
+
+        const attachAudio = document.getElementById('input-attach-audio');
+        if (attachAudio) {
+          attachAudio.addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            const ep = getCurrentEpisode();
+            if (!file || !ep) return;
+            const url = URL.createObjectURL(file);
+            customAudioBlobs[ep.id] = url;
+            loadedAudioEpisodeId = null;
+            ensureStudioAudioLoaded(ep);
+            populateVoices();
+            updatePlayerUI();
+            showToast(`Đã gắn file audio: ${file.name}`, 'success');
+            e.target.value = '';
+          });
+        }
+
+
+        document.getElementById('select-mode').addEventListener('change', (e) => {
+          readMode = e.target.value || 'full';
+          if (isPlaying && !isPaused) speakChapter(currentChapterIdx);
+        });
+        document.getElementById('select-voice').addEventListener('change', () => {
+          if (isPlaying && !isPaused) speakChapter(currentChapterIdx);
+        });
+
+        document.getElementById('btn-hero-bookmark').addEventListener('click', () => {
+          const ep = getCurrentEpisode();
+          if (!ep) return;
+          meta.bookmarked[ep.id] = !meta.bookmarked[ep.id];
+          saveMeta();
+          renderEpisodeHero();
+          showToast(meta.bookmarked[ep.id] ? 'Đã lưu tập vào mục Yêu thích.' : 'Đã bỏ lưu tập.');
+        });
+
+        document.getElementById('btn-hero-listened').addEventListener('click', () => {
+          const ep = getCurrentEpisode();
+          if (!ep) return;
+          meta.listened[ep.id] = !meta.listened[ep.id];
+          saveMeta();
+          renderEpisodeHero();
+          showToast(meta.listened[ep.id] ? 'Đã đánh dấu nghe xong.' : 'Đã đặt lại trạng thái chưa nghe.');
+        });
+
+        // Chapter filter buttons
+        document.querySelectorAll('.ch-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            chapterFilter = btn.getAttribute('data-ch-filter');
+            renderChapters();
+          });
+        });
+
+        // Delegated chapter list interactions
+        document.getElementById('chapter-list').addEventListener('click', (e) => {
+          const playBtn = e.target.closest('[data-play-ch]');
+          if (playBtn) {
+            const idx = Number(playBtn.getAttribute('data-play-ch'));
+            if (isPlaying && currentChapterIdx === idx) togglePlayPause();
+            else speakChapter(idx);
+            return;
+          }
+          const toggleEl = e.target.closest('[data-toggle-ch]');
+          if (toggleEl) {
+            const id = toggleEl.getAttribute('data-toggle-ch');
+            expandedChapterId = expandedChapterId === id ? null : id;
+            renderChapters();
+          }
+        });
+
+        // Library controls
+        document.getElementById('btn-go-create').addEventListener('click', () => switchTab('create'));
+        document.getElementById('library-search').addEventListener('input', (e) => {
+          libSearch = e.target.value || '';
+          renderLibrary();
+        });
+        document.querySelectorAll('.lib-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            libFilter = btn.getAttribute('data-lib-filter');
+            renderLibrary();
+          });
+        });
+        document.getElementById('library-list').addEventListener('click', (e) => {
+          const openBtn = e.target.closest('[data-lib-open]');
+          if (openBtn) {
+            const id = openBtn.getAttribute('data-lib-open');
+            stopSpeech();
+            currentEpisodeId = id;
+            currentChapterIdx = 0;
+            const ep = getCurrentEpisode();
+            expandedChapterId = ep?.chapters?.[0]?.id || null;
+            loadedAudioEpisodeId = null;
+            populateVoices();
+            renderEpisodeHero();
+            renderChapters();
+            updatePlayerUI();
+            switchTab('player');
+            return;
+          }
+          const bmBtn = e.target.closest('[data-lib-bm]');
+          if (bmBtn) {
+            const id = bmBtn.getAttribute('data-lib-bm');
+            meta.bookmarked[id] = !meta.bookmarked[id];
+            saveMeta();
+            renderLibrary();
+            renderEpisodeHero();
+            return;
+          }
+          const delBtn = e.target.closest('[data-lib-del]');
+          if (delBtn) {
+            pendingDeleteEpisodeId = delBtn.getAttribute('data-lib-del');
+            document.getElementById('confirm-modal').classList.remove('hidden');
+          }
+        });
+
+        // Confirm delete modal
+        document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+          pendingDeleteEpisodeId = null;
+          document.getElementById('confirm-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          if (pendingDeleteEpisodeId) {
+            episodes = episodes.filter(ep => ep.id !== pendingDeleteEpisodeId);
+            if (currentEpisodeId === pendingDeleteEpisodeId) {
+              stopSpeech();
+              currentEpisodeId = episodes[0]?.id || null;
+              currentChapterIdx = 0;
+              renderEpisodeHero();
+              renderChapters();
+              updatePlayerUI();
+            }
+            saveEpisodes();
+            renderLibrary();
+            showToast('Đã xóa tập podcast.', 'success');
+          }
+          pendingDeleteEpisodeId = null;
+          document.getElementById('confirm-modal').classList.add('hidden');
+        });
+
+        // Create Episode Form
+        document.getElementById('btn-load-template').addEventListener('click', () => {
+          initCreateForm(true);
+          showToast('Đã nạp khung mẫu 9 phút chuẩn (6 chương).', 'success');
+        });
+        document.getElementById('btn-reset-form').addEventListener('click', () => {
+          document.getElementById('new-ep-title').value = '';
+          document.getElementById('new-ep-subtitle').value = '';
+          initCreateForm(false);
+        });
+        document.getElementById('btn-add-chapter').addEventListener('click', () => {
+          draftChapters.push({ category: 'VN', timecode: '', title: '', summary: '', expert: '', assessment: '', sources: '' });
+          renderDraftChapters();
+        });
+        document.getElementById('draft-chapters-container').addEventListener('input', (e) => {
+          const idx = e.target.getAttribute('data-draft-idx');
+          const field = e.target.getAttribute('data-draft-field');
+          if (idx !== null && field && draftChapters[Number(idx)]) {
+            draftChapters[Number(idx)][field] = e.target.value;
+            updateDraftDuration();
+          }
+        });
+        document.getElementById('draft-chapters-container').addEventListener('click', (e) => {
+          const rem = e.target.closest('[data-remove-draft]');
+          if (rem) {
+            draftChapters.splice(Number(rem.getAttribute('data-remove-draft')), 1);
+            renderDraftChapters();
+          }
+        });
+        document.getElementById('create-episode-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('new-ep-title').value.trim();
+          const date = document.getElementById('new-ep-date').value || new Date().toISOString().slice(0, 10);
+          const subtitle = document.getElementById('new-ep-subtitle').value.trim();
+          if (!title) { showToast('Vui lòng nhập tiêu đề tập.', 'error'); return; }
+          const chapters = draftChapters
+            .filter(c => c.title.trim() || c.summary.trim())
+            .map((c, i) => ({
+              id: `ch-${Date.now()}-${i}`,
+              category: c.category || 'VN',
+              timecode: c.timecode || '',
+              title: c.title.trim() || `Chương ${i + 1}`,
+              summary: c.summary.trim(),
+              expert: c.expert.trim(),
+              assessment: c.assessment.trim(),
+              sources: c.sources ? c.sources.split(',').map(s => s.trim()).filter(Boolean) : [],
+              durationSec: estimateChapterSec(c)
+            }));
+          if (chapters.length === 0) {
+            showToast('Hãy nhập ít nhất 1 chương có nội dung.', 'error');
+            return;
+          }
+          const newEp = {
+            id: `ep-${Date.now()}`,
+            title,
+            date,
+            subtitle: subtitle || 'Bản tin tổng hợp Chính trị – Xã hội VN & Thế giới.',
+            isBuiltIn: false,
+            chapters
+          };
+          episodes.unshift(newEp);
+          saveEpisodes();
+          stopSpeech();
+          currentEpisodeId = newEp.id;
+          currentChapterIdx = 0;
+          expandedChapterId = chapters[0].id;
+          renderEpisodeHero();
+          renderChapters();
+          updatePlayerUI();
+          switchTab('player');
+          showToast('Đã lưu tập podcast mới!', 'success');
+        });
+
+        // Install modal
+        document.getElementById('btn-install-trigger').addEventListener('click', () => {
+          document.getElementById('install-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+          document.getElementById('install-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-modal-go-install').addEventListener('click', () => {
+          document.getElementById('install-modal').classList.add('hidden');
+          switchTab('install');
+        });
+
+        // PWA Export / Import / Prompt
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(episodes, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `tin-tuc-hang-ngay-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Đã xuất tệp sao lưu JSON!', 'success');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result));
+              const arr = Array.isArray(data) ? data : [data];
+              let added = 0;
+              arr.forEach(item => {
+                if (item && item.title && Array.isArray(item.chapters)) {
+                  const id = item.id || `ep-imp-${Date.now()}-${added}`;
+                  if (!episodes.some(ex => ex.id === id)) {
+                    episodes.unshift({ ...item, id, isBuiltIn: false });
+                    added++;
+                  }
+                }
+              });
+              if (added > 0) {
+                saveEpisodes();
+                renderLibrary();
+                showToast(`Đã nhập ${added} tập podcast mới!`, 'success');
+              } else {
+                showToast('Không tìm thấy tập mới hợp lệ trong tệp.', 'error');
+              }
+            } catch (err) {
+              showToast('Tệp JSON không hợp lệ.', 'error');
+            }
+            e.target.value = '';
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btn-copy-prompt').addEventListener('click', () => {
+          const promptText = `Hãy tổng hợp tin nóng Chính trị – Xã hội Việt Nam và Chính trị thế giới của ngày hôm nay theo khung podcast 8–10 phút (cấu trúc 3 lớp: Tóm tắt tin -> Phân tích chuyên gia -> Đánh giá tổng hợp, kèm nguồn rõ ràng). Xuất kết quả dưới dạng mảng JSON tương thích với ứng dụng tin-tuc-hang-ngay gồm các trường: id, title, date (YYYY-MM-DD), subtitle, chapters[{id, category ("Mở đầu"|"VN"|"TG"|"Tổng kết"), timecode, durationSec, title, summary, expert, assessment, sources[]}].`;
+          copyText(promptText);
+        });
+
+        // Native PWA install prompt if supported on hosted HTTPS
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const btn = document.getElementById('btn-native-pwa-install');
+          if (btn) btn.classList.remove('hidden');
+        });
+        document.getElementById('btn-native-pwa-install').addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          document.getElementById('btn-native-pwa-install').classList.add('hidden');
+        });
+      }
+
+      async function syncRemoteEpisodes() {
+        try {
+          const resp = await fetch('./data/episodes.json?t=' + Date.now(), { cache: 'no-store' });
+          if (!resp.ok) return;
+          const remote = await resp.json();
+          if (!Array.isArray(remote) || remote.length === 0) return;
+          const localCustom = episodes.filter(ep => !ep.isBuiltIn);
+          const merged = [...remote, ...localCustom.filter(lc => !remote.some(r => r.id === lc.id))];
+          episodes = merged;
+          if (!episodes.some(e => e.id === currentEpisodeId)) {
+            currentEpisodeId = episodes[0].id;
+            currentChapterIdx = 0;
+          }
+          loadedAudioEpisodeId = null;
+          populateVoices();
+          renderEpisodeHero();
+          renderChapters();
+          renderLibrary();
+          updatePlayerUI();
+        } catch (err) {}
+      }
+
+      // Initialize
+      window.addEventListener('DOMContentLoaded', () => {
+        loadTheme();
+        populateVoices();
+        if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+          window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+        renderEpisodeHero();
+        renderChapters();
+        updatePlayerUI();
+        switchTab('player');
+        bindEvents();
+        refreshIcons();
+        syncRemoteEpisodes();
+      });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+[
+  {
+    "id": "ep-2026-12-20",
+    "title": "Điểm tin Chính trị – Xã hội VN & Thế giới (19–20/12/2026)",
+    "date": "2026-12-20",
+    "subtitle": "80 năm Toàn quốc kháng chiến, vụ cháy Cần Thơ, mức sinh 2026, eo biển Hormuz, tối hậu thư Gaza & nhà máy lọc dầu Ilsky.",
+    "isBuiltIn": true,
+    "audioSrc": "./audio/ep-2026-12-20.mp3",
+    "audioDurationSec": 471,
+    "chapters": [
+      {
+        "id": "ch-0",
+        "category": "Mở đầu",
+        "timecode": "00:00 – 00:22",
+        "startSec": 0,
+        "durationSec": 22,
+        "title": "Chào mừng & Điểm tin nhanh trong ngày",
+        "summary": "Chào mừng quý vị đến với bản tin tổng hợp tin-tuc-hang-ngay số ngày 20 tháng 12 năm 2026. Trong khoảng 9 phút tới, chúng ta sẽ cùng điểm lại 7 sự kiện chính trị, xã hội Việt Nam và thế giới nổi bật trong ngày 19 tháng 12, kèm phân tích của chuyên gia và đánh giá tổng hợp.",
+        "expert": "Trong nước nổi bật với Lễ kỷ niệm 80 năm Ngày Toàn quốc kháng chiến, vụ cháy nghiêm trọng tại Cần Thơ và cảnh báo về mức sinh thấp nhất trong 65 năm. Quốc tế nóng với căng thẳng Mỹ – Iran tại eo biển Hormuz, tối hậu thư 4 tháng của Israel với Hamas ở Gaza, đòn tấn công nhà máy lọc dầu Ilsky ở Nga và điểm nóng biên giới Thái Lan – Campuchia.",
+        "assessment": "Mời quý vị nhấn nút Phát để nghe liền mạch hoặc chọn từng chương bên dưới.",
+        "sources": [
+          "Tổng hợp 19–20/12/2026"
+        ]
+      },
+      {
+        "id": "ch-1",
+        "category": "VN",
+        "timecode": "00:22 – 01:38",
+        "startSec": 22,
+        "durationSec": 76,
+        "title": "Lễ kỷ niệm 80 năm Ngày Toàn quốc kháng chiến (19/12/1946 – 19/12/2026)",
+        "summary": "Theo Thông tấn xã Việt Nam (Báo Tin Tức) và Báo điện tử Đảng Cộng sản Việt Nam, sáng 19/12 tại Hà Nội đã diễn ra Lễ kỷ niệm trọng thể 80 năm Ngày Toàn quốc kháng chiến với sự tham dự và phát biểu của Tổng Bí thư, Chủ tịch nước Tô Lâm.",
+        "expert": "Trên Đài Tiếng nói Việt Nam (VOV), PGS.TS Dương Trung Ý nhấn mạnh bản lĩnh, trí tuệ và tư duy độc lập, tự chủ của Đảng trong lịch sử, đồng thời kêu gọi biến ý chí chấn hưng đất nước thành hành động cụ thể trong kỷ nguyên mới.",
+        "assessment": "Thông điệp xuyên suốt gắn kết di sản lịch sử với nhiệm vụ quản trị hiện tại: củng cố niềm tin xã hội, phát huy nội lực và chỉnh đốn bộ máy.",
+        "sources": [
+          "TTXVN / Báo Tin Tức",
+          "Đảng Cộng sản VN",
+          "VOV",
+          "HVCTQG Hồ Chí Minh"
+        ]
+      },
+      {
+        "id": "ch-2",
+        "category": "VN",
+        "timecode": "01:38 – 02:45",
+        "startSec": 98,
+        "durationSec": 67,
+        "title": "Vụ cháy 5 người tử vong tại Cần Thơ & Công điện 80/CĐ-TTg",
+        "summary": "Theo VietNamNet và Báo Nhân Dân, rạng sáng 19/12 xảy ra vụ cháy dãy 6 căn nhà liền kề tại khu vực chợ Trung An, phường Trung Nhứt, TP Cần Thơ, khiến 5 thành viên trong cùng một gia đình tử vong, trong đó có một thai phụ.",
+        "expert": "Đại tá Phạm Quách Hùng cho biết căn nhà có hai hướng thoát nạn thông thoáng nhưng quãng đường từ các đội chữa cháy đến hiện trường khá xa (9,5 km đến 20 km), đường hẹp và cầu dốc.",
+        "assessment": "Vụ việc đặt ra yêu cầu điều tra nguyên nhân không thể thoát nạn dù có hai lối thoát thoáng, cùng bài toán cự ly tiếp cận của lực lượng PCCC.",
+        "sources": [
+          "VietNamNet",
+          "Báo Nhân Dân"
+        ]
+      },
+      {
+        "id": "ch-3",
+        "category": "VN",
+        "timecode": "02:45 – 03:51",
+        "startSec": 165,
+        "durationSec": 66,
+        "title": "Mức sinh Việt Nam năm 2026 thấp nhất trong 65 năm",
+        "summary": "Theo VietNamNet và VnEconomy, mức sinh của Việt Nam năm 2026 giảm xuống còn 1,9 con/phụ nữ, tiếp tục dưới mức sinh thay thế và thấp nhất trong 65 năm.",
+        "expert": "GS Nguyễn Thiện Nhân cảnh báo sau 20–25 năm lực lượng lao động sẽ sụt giảm; sau 35 năm tổng dân số giảm, gây lãng phí hạ tầng và đe dọa mất cân đối quỹ Bảo hiểm xã hội.",
+        "assessment": "Mục tiêu năm 2027 nâng mức sinh lên 1,97 con/phụ nữ là nhiều thách thức, đòi hỏi chính sách đồng bộ về thu nhập, nhà ở và chăm sóc trẻ em.",
+        "sources": [
+          "VietNamNet",
+          "VnEconomy"
+        ]
+      },
+      {
+        "id": "ch-4",
+        "category": "TG",
+        "timecode": "03:51 – 05:27",
+        "startSec": 231,
+        "durationSec": 96,
+        "title": "Căng thẳng Mỹ – Iran tại eo biển Hormuz & động thái ở Quốc hội Mỹ",
+        "summary": "Theo CNN (dẫn qua Iran International) ngày 19/12, Iran mở rộng tấn công tên lửa và UAV ra ngoài eo biển Hormuz; dữ liệu Vortexa cho thấy lưu lượng dầu thô giảm xuống khoảng 60% (8,6 triệu thùng/ngày). Đảng Dân chủ Mỹ lên kế hoạch bỏ phiếu chấm dứt chiến tranh với Iran.",
+        "expert": "AFP và chuyên gia trên The New Indian Express nhận định vụ cháy tàu Tara Gas giống đòn tên lửa/UAV hơn là thủy lôi. War on the Rocks và Cole Bucy (Just Security) phân tích thế giằng co quân sự và chia rẽ chính trị Mỹ.",
+        "assessment": "Cuộc đối đầu tạo sức ép kép lên cả chuỗi cung ứng năng lượng toàn cầu lẫn chính trường Washington.",
+        "sources": [
+          "CNN / Iran Intl",
+          "AFP / New Indian Express",
+          "War on the Rocks",
+          "Just Security",
+          "VOV"
+        ]
+      },
+      {
+        "id": "ch-5",
+        "category": "TG",
+        "timecode": "05:27 – 06:15",
+        "startSec": 327,
+        "durationSec": 48,
+        "title": "Israel ra tối hậu thư 4 tháng cho Hamas giải giáp ở Gaza",
+        "summary": "Theo The Times of Israel, Thủ tướng Israel Gadi Eisenkot lên kế hoạch đặt thời hạn 4 tháng buộc Hamas giải giáp vũ khí tại Dải Gaza, nếu không sẽ đối mặt chiến dịch quân sự mới.",
+        "expert": "War on the Rocks lưu ý sự thay đổi chính quyền mới tại Israel; ông Eisenkot cũng thừa nhận không kỳ vọng Hamas tự nguyện giao nộp vũ khí.",
+        "assessment": "Nguy cơ tái bùng phát chiến dịch quy mô lớn tại Gaza vẫn hiện hữu nếu thiếu cơ chế trung gian mới.",
+        "sources": [
+          "The Times of Israel",
+          "War on the Rocks"
+        ]
+      },
+      {
+        "id": "ch-6",
+        "category": "TG",
+        "timecode": "06:15 – 06:58",
+        "startSec": 375,
+        "durationSec": 43,
+        "title": "Ukraine tấn công nhà máy lọc dầu Ilsky ở miền Nam nước Nga",
+        "summary": "Theo The Straits Times (Reuters) và RBC-Ukraine, ngày 19/12 quân đội Ukraine tuyên bố đã tấn công nhà máy lọc dầu Ilsky ở Krasnodar; Nga tuyên bố bắn hạ 180 UAV trong đêm.",
+        "expert": "Theo RBC-Ukraine, đây là lần thứ 9 nhà máy Ilsky bị tấn công trong năm 2026 và là lần thứ 3 chỉ trong hơn một tháng.",
+        "assessment": "Phản ánh chiến lược duy trì sức ép lên hạ tầng hậu cần nhiên liệu của Nga.",
+        "sources": [
+          "The Straits Times / Reuters",
+          "RBC-Ukraine"
+        ]
+      },
+      {
+        "id": "ch-7",
+        "category": "TG",
+        "timecode": "06:58 – 07:28",
+        "startSec": 418,
+        "durationSec": 30,
+        "title": "Điểm nóng ASEAN: Quan hệ biên giới Thái Lan – Campuchia",
+        "summary": "Theo The Star, Thủ tướng Thái Lan chuẩn bị kiểm tra một con đập của Campuchia bị cáo buộc liên quan 3.000 m² đất bị mất.",
+        "expert": "Fulcrum (ISEAS – Yusof Ishak) cảnh báo rủi ro quân sự hóa biên giới do xói mòn kinh tế chung và chủ nghĩa dân tộc cực đoan.",
+        "assessment": "Cần theo dõi sát các tín hiệu ngoại giao song phương trong thời gian tới.",
+        "sources": [
+          "The Star",
+          "Fulcrum / ISEAS"
+        ]
+      },
+      {
+        "id": "ch-8",
+        "category": "Tổng kết",
+        "timecode": "07:28 – 07:51",
+        "startSec": 448,
+        "durationSec": 23,
+        "title": "Tổng kết bức tranh & Lời chào kết",
+        "summary": "Tóm lược ngày 19–20/12: trong nước nổi bật với nội lực chính trị và các bài toán dân sinh dài hạn; thế giới nóng với eo biển Hormuz, Gaza và xung đột Nga – Ukraine.",
+        "expert": "Cảm ơn quý vị đã lắng nghe bản tin tin-tuc-hang-ngay.",
+        "assessment": "Hẹn gặp lại quý vị trong số phát sóng lúc 10h00 ngày mai!",
+        "sources": [
+          "tin-tuc-hang-ngay"
+        ]
+      }
+    ]
+  }
+]
